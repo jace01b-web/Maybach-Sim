@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <!-- Developer version: loads the unbundled js/*.js modules. Needs a local web server. -->
+  <title>Chauffeur — Luxury Driving Simulator</title>
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+  </script>
+</head>
+<body>
+  <!-- ───── Icon set (one sprite, used everywhere with <use href="#i-…">) ───── -->
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-drive" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.8 10.5c2.6-.9 5.3-1.3 8.2-1.3s5.6.4 8.2 1.3M10 13.8l-3.6 6.1M14 13.8l3.6 6.1"/></symbol>
+      <symbol id="i-garage" viewBox="0 0 24 24"><path d="M3 20V9.2L12 4l9 5.2V20"/><path d="M6.5 20v-7.5h11V20M6.5 15.5h11M6.5 18h11"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+      <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h1.5M6.5 14h11"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.01"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></symbol>
+      <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4.5H6.5v15H14M10.5 12h10M17 8.5l3.5 3.5-3.5 3.5"/></symbol>
+      <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4.5 20V5.5A1.5 1.5 0 0 1 6 4h6.5A1.5 1.5 0 0 1 14 5.5V20M3 20h12.5M7 8h4.5"/><path d="M14 10.5h1.8a1.7 1.7 0 0 1 1.7 1.7V16a1.5 1.5 0 0 0 3 0V8.5L18 6"/></symbol>
+      <symbol id="i-token" viewBox="0 0 24 24"><path d="M12 3 20 12 12 21 4 12z"/><path d="M12 7.5 16 12l-4 4.5L8 12z" class="fill"/></symbol>
+      <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 3.5 19 20l-7-3.6L5 20z" class="fill"/></symbol>
+      <symbol id="i-light" viewBox="0 0 24 24"><path d="M11 6.5c-4 0-6.5 2.5-6.5 5.5s2.5 5.5 6.5 5.5c1.2 0 2-1.8 2-5.5s-.8-5.5-2-5.5z"/><path d="M16 8l4.5-1.2M16 12h4.5M16 16l4.5 1.2"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.5l1.5-2h6l1.5 2H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+      <symbol id="i-mode" viewBox="0 0 24 24"><path d="M4.5 17a8 8 0 1 1 15 0"/><path d="m12 13 3.8-4.2"/><circle cx="12" cy="13.4" r="1.2" class="fill"/></symbol>
+      <symbol id="i-bounce" viewBox="0 0 24 24"><path d="M3 15.5h1.2l1.6-3.3c.4-.8 1.2-1.2 2-1.2h7.4c.8 0 1.5.4 2 1.1l1.6 2.2 1.8.5c.5.2.9.7.9 1.2v1.5H3z"/><circle cx="7" cy="18.2" r="1.6"/><circle cx="17" cy="18.2" r="1.6"/><path d="M12 3v5M10 5l2-2 2 2M10 6.5l2 2 2-2"/></symbol>
+      <symbol id="i-engine" viewBox="0 0 24 24"><path d="M5 9.5h3l1.5-2h5l1.5 2h2.5v3H20V10h1.5v6H20v-2.5h-1.5V17H9l-2-2H5zM3 11v4M12 7.5V5M10 5h4"/></symbol>
+      <symbol id="i-tyre" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 3.5v4.3M12 16.2v4.3M3.5 12h4.3M16.2 12h4.3"/></symbol>
+      <symbol id="i-brake" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M8 5.8a7 7 0 0 0-2.2 2.7M16 18.2a7 7 0 0 0 2.2-2.7"/><path d="M17.5 4.5a10 10 0 0 1 3 6" class="thick"/></symbol>
+      <symbol id="i-susp" viewBox="0 0 24 24"><path d="M12 2.5v3M12 18.5v3M8.5 5.5h7M8.5 18.5h7M9 8l6 1.6M9 11.2l6 1.6M9 14.4l6 1.6"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17v.01"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+      <symbol id="i-hb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 8v8M14.5 8v8M9.5 12h5"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></symbol>
+    </defs>
+  </svg>
+
+  <canvas id="game"></canvas>
+
+  <!-- ───── Loading ───── -->
+  <section id="loading" class="screen">
+    <div class="load-stage">
+      <svg class="load-crest" viewBox="0 0 120 120" aria-hidden="true">
+        <path class="ring" d="M60 8 112 60 60 112 8 60z"/>
+        <path class="ring inner" d="M60 18 102 60 60 102 18 60z"/>
+        <text x="60" y="73" text-anchor="middle">C</text>
+      </svg>
+      <h1 class="wordmark">Chauffeur</h1>
+      <p class="tagline">A late-night drive in the city</p>
+      <div class="coachline" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Loading">
+        <div class="cl-track"><div id="load-fill" class="cl-fill"></div><div class="cl-glint"></div></div>
+        <div class="cl-under"></div>
+      </div>
+      <div class="load-status"><span id="load-text">Preparing the city</span><span id="load-pct">0%</span></div>
+      <div id="file-warning" class="hidden card warn-card">
+        <h3>Please run from a local web server</h3>
+        <p>Browsers block loading 3D models from <code>file://</code>. Double-click <b>start-windows.bat</b> (Windows) or run <b>start-mac-linux.sh</b>, then open <code>http://localhost:8000</code>.</p>
+        <p class="muted">Or upload the folder to any static host (GitHub Pages, Netlify…).</p>
+      </div>
+    </div>
+    <p class="load-tip" id="load-tip">Park up and press <kbd>B</kbd> to try Free Driving Assist, the rocking motion from the real car.</p>
+  </section>
+
+  <!-- ───── Main menu ───── -->
+  <section id="menu" class="screen hidden">
+    <div class="menu-left">
+      <svg class="menu-crest" viewBox="0 0 120 120" aria-hidden="true"><path class="ring" d="M60 8 112 60 60 112 8 60z"/><path class="ring inner" d="M60 18 102 60 60 102 18 60z"/><text x="60" y="73" text-anchor="middle">C</text></svg>
+      <h1 class="wordmark">Chauffeur</h1>
+      <div class="coachline static"><div class="cl-track"><div class="cl-fill full"></div></div><div class="cl-under"></div></div>
+      <nav class="menu-nav">
+        <button class="mbtn primary" data-act="play"><svg class="ic"><use href="#i-drive"/></svg><span>Drive</span><kbd class="hint">Enter</kbd></button>
+        <button class="mbtn" data-act="garage"><svg class="ic"><use href="#i-garage"/></svg><span>Garage</span></button>
+        <button class="mbtn" data-act="settings"><svg class="ic"><use href="#i-sliders"/></svg><span>Settings</span></button>
+        <button class="mbtn" data-act="controls"><svg class="ic"><use href="#i-keys"/></svg><span>Controls</span></button>
+        <button class="mbtn" data-act="credits"><svg class="ic"><use href="#i-info"/></svg><span>Credits</span></button>
+      </nav>
+      <div id="menu-stats" class="menu-stats"></div>
+    </div>
+    <div class="menu-car">
+      <div class="menu-car-year" id="menu-car-year"></div>
+      <div class="menu-car-name" id="menu-car-name"></div>
+      <div class="menu-car-blurb" id="menu-car-blurb"></div>
+      <div class="menu-car-hint">Drag to turn the car</div>
+    </div>
+  </section>
+
+  <!-- ───── HUD ───── -->
+  <section id="hud" class="hidden">
+    <div class="hud-tl">
+      <div class="wallet panel">
+        <div class="cash"><span class="cur">$</span><span id="h-cash">0</span></div>
+        <div class="sub-row">
+          <span class="token" title="Tokens"><svg class="ic"><use href="#i-token"/></svg><b id="h-tokens">0</b></span>
+          <span class="streak" id="h-streak" title="Clean-driving multiplier">×1.00</span>
+        </div>
+      </div>
+      <div class="level">
+        <div class="lv-ring">
+          <svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle id="h-xp-ring" class="fg" cx="22" cy="22" r="19"/></svg>
+          <b id="h-level">1</b>
+        </div>
+        <div class="lv-txt"><span>Level</span><div class="lv-bar"><div id="h-xp"></div></div></div>
+      </div>
+      <div id="popups"></div>
+    </div>
+
+    <div class="hud-tc">
+      <div id="compass" class="compass hidden">
+        <svg class="arrow ic" id="c-arrow"><use href="#i-nav"/></svg>
+        <div><div id="c-label" class="c-label"></div><div id="c-dist" class="c-dist"></div></div>
+      </div>
+      <div id="toasts"></div>
+    </div>
+
+    <div class="hud-tr">
+      <div class="clock-row"><svg class="ic"><use href="#i-clock"/></svg><span id="clock" class="clock"></span><span id="fps" class="fps hidden"></span></div>
+      <div id="job" class="job panel hidden">
+        <div class="j-eyebrow" id="j-eyebrow">Chauffeur job</div>
+        <div class="j-vip" id="j-vip"></div>
+        <div class="j-title" id="j-title"></div>
+        <div class="j-row"><span>Destination</span><b id="j-dest"></b></div>
+        <div class="j-row"><span>Distance</span><b id="j-dist"></b></div>
+        <div class="j-row"><span>Time left</span><b id="j-time"></b></div>
+        <div class="j-comfort"><span>Passenger comfort</span><div class="cbar"><div id="j-comfort"></div></div></div>
+        <div class="j-hint"><kbd>Backspace</kbd> cancels the job</div>
+      </div>
+      <div id="hint-card" class="hint-card panel">
+        <b>Earn cash</b> by driving cleanly. Stop at <span class="gold">gold beacons</span> for chauffeur jobs, and look for <span class="gold">tokens</span> hidden around the map.
+      </div>
+    </div>
+
+    <div class="hud-bl">
+      <div class="minimap-wrap"><canvas id="minimap" width="220" height="220"></canvas><div class="mm-n">N</div></div>
+    </div>
+
+    <!-- E-Active Body Control card (shown while bounce mode is on) -->
+    <div id="abc" class="abc panel hidden" aria-live="polite">
+      <div class="abc-car">
+        <svg viewBox="0 0 160 64" aria-hidden="true">
+          <line class="road" x1="4" y1="58" x2="156" y2="58"/>
+          <g id="abc-body">
+            <path class="body" d="M14 42.5c0-3.5 1.7-5.8 5-6.6l14-3.1 15-10.2c2.3-1.6 5-2.4 7.8-2.4h32.4c3 0 5.8.9 8.2 2.7l12.8 9.6 21.6 3.4c4 .6 6.6 3.6 6.6 7.5v4.6c0 1.7-1.3 3-3 3H17c-1.7 0-3-1.3-3-3z"/>
+            <path class="glass" d="M52 33.5 61 25h18v8.5zM83 33.5V25h13.6l10.6 8.5z"/>
+            <line class="coach" x1="22" y1="40.5" x2="140" y2="40.5"/>
+          </g>
+          <g class="wheels"><circle cx="40" cy="50" r="7.5"/><circle cx="122" cy="50" r="7.5"/></g>
+          <g id="abc-arrows" class="arrows"><path d="M80 4v8M77 7l3-3 3 3"/></g>
+        </svg>
+      </div>
+      <div class="abc-txt">
+        <div class="abc-title" id="abc-title">Free Driving Assist</div>
+        <div class="abc-sub" id="abc-sub">Rocking the body to free the car</div>
+        <div class="abc-keys"><kbd>B</kbd> stop <kbd>N</kbd> pattern</div>
+      </div>
+    </div>
+
+    <div class="hud-br">
+      <canvas id="speedo" width="300" height="300"></canvas>
+      <div class="fuel">
+        <svg class="ic"><use href="#i-fuel"/></svg><div class="fbar"><div id="h-fuel"></div></div><span id="h-fuel-l">76 L</span>
+      </div>
+      <div class="hud-tags">
+        <span id="h-mode" title="Drive mode (T)">Comfort</span>
+        <span id="h-cam" title="Camera (C)">Follow</span>
+        <span id="h-lights" class="dim" title="Headlights (L)"><svg class="ic"><use href="#i-light"/></svg></span>
+        <span id="h-bounce" class="dim" title="Bounce mode (B)"><svg class="ic"><use href="#i-bounce"/></svg></span>
+      </div>
+    </div>
+
+    <div id="prompt" class="prompt hidden"></div>
+    <div id="result" class="result panel hidden"></div>
+  </section>
+
+  <!-- ───── Big map ───── -->
+  <section id="bigmap" class="screen overlay hidden">
+    <div class="map-panel sheet">
+      <div class="sheet-head"><h2>City map</h2><span class="muted small">Click to set a waypoint. <kbd>M</kbd> closes the map.</span></div>
+      <canvas id="bigmap-canvas" width="900" height="900"></canvas>
+      <div class="legend">
+        <span><i style="background:#f2c66d"></i>Job pickup</span><span><i style="background:#c88cff"></i>Premium client</span>
+        <span><i style="background:#6fd3ff"></i>Destination</span><span><i class="dia" style="background:#ffd27a"></i>Token</span>
+        <span><i style="background:#d6b36a"></i>Fuel</span><span><i style="background:#ff5a5a"></i>Waypoint</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── Pause ───── -->
+  <section id="pause" class="screen overlay hidden">
+    <div class="sheet pause-card">
+      <h2 class="sheet-title">Paused</h2>
+      <div class="coachline static"><div class="cl-track"><div class="cl-fill full"></div></div><div class="cl-under"></div></div>
+      <button class="mbtn primary" data-act="resume"><svg class="ic"><use href="#i-play"/></svg><span>Resume</span><kbd class="hint">Esc</kbd></button>
+      <button class="mbtn" data-act="garage"><svg class="ic"><use href="#i-garage"/></svg><span>Garage</span></button>
+      <button class="mbtn" data-act="map"><svg class="ic"><use href="#i-map"/></svg><span>Map</span></button>
+      <button class="mbtn" data-act="settings"><svg class="ic"><use href="#i-sliders"/></svg><span>Settings</span></button>
+      <button class="mbtn" data-act="controls"><svg class="ic"><use href="#i-keys"/></svg><span>Controls</span></button>
+      <button class="mbtn" data-act="reset"><svg class="ic"><use href="#i-reset"/></svg><span>Put the car back on the road</span></button>
+      <button class="mbtn" data-act="quit"><svg class="ic"><use href="#i-exit"/></svg><span>Save and exit to menu</span></button>
+    </div>
+  </section>
+
+  <!-- ───── Garage ───── -->
+  <section id="garage" class="screen overlay-light hidden">
+    <div class="garage-panel">
+      <div class="g-head">
+        <h2 class="sheet-title">Garage</h2>
+        <div class="g-wallet"><span>$<b id="g-cash">0</b></span><span><svg class="ic"><use href="#i-token"/></svg><b id="g-tokens">0</b></span><span>Level <b id="g-level">1</b></span></div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button data-tab="cars" class="on">Cars</button>
+        <button data-tab="paint">Paint</button>
+        <button data-tab="wheels">Wheels</button>
+        <button data-tab="perf">Performance</button>
+        <button data-tab="perks">Perks</button>
+        <i class="tab-ink"></i>
+      </div>
+      <div id="g-body" class="g-body"></div>
+      <div class="g-foot">
+        <div id="g-stats" class="g-stats"></div>
+        <button class="mbtn primary center" data-act="garage-close"><span>Done</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── Settings ───── -->
+  <section id="settings" class="screen overlay hidden">
+    <div class="sheet settings-card">
+      <div class="sheet-head"><h2 class="sheet-title">Settings</h2><button class="x-btn" data-act="settings-close" aria-label="Close settings"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div class="set-group">
+        <h3>Display</h3>
+        <div class="set-row"><span>Graphics quality</span>
+          <select id="s-quality" class="seg-src"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+        <div class="set-row"><span>Field of view <output id="o-fov"></output></span><input type="range" id="s-fov" min="50" max="80" step="1" /></div>
+        <div class="set-row"><span>Show frame rate</span><input type="checkbox" id="s-fps" class="switch" /></div>
+        <p class="set-note" id="s-note">Low suits Chromebooks. Quality changes apply after a reload.</p>
+      </div>
+      <div class="set-group">
+        <h3>Driving</h3>
+        <div class="set-row"><span>Drive mode</span>
+          <select id="s-mode" class="seg-src"><option value="comfort">Comfort</option><option value="sport">Sport</option><option value="sportplus">Sport+</option></select></div>
+        <div class="set-row"><span>Speed units</span>
+          <select id="s-units" class="seg-src"><option value="kmh">km/h</option><option value="mph">mph</option></select></div>
+      </div>
+      <div class="set-group">
+        <h3>World</h3>
+        <div class="set-row"><span>Weather</span>
+          <select id="s-wet" class="seg-src"><option value="0">Clear</option><option value="1">Wet streets</option></select></div>
+        <div class="set-row"><span>Day and night cycle</span><input type="checkbox" id="s-cycle" class="switch" /></div>
+        <div class="set-row"><span>Time of day <output id="o-hour"></output></span><input type="range" id="s-hour" min="0" max="24" step="0.1" /></div>
+        <div class="set-row hidden"><span>Master volume</span><input type="range" id="s-volume" min="0" max="1" step="0.05" /></div>
+      </div>
+      <div class="row-btns">
+        <button class="mbtn danger center" data-act="wipe"><span>Reset progress</span></button>
+        <button class="mbtn primary center" data-act="settings-close"><span>Done</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── Controls ───── -->
+  <section id="controls" class="screen overlay hidden">
+    <div class="sheet controls-card">
+      <div class="sheet-head"><h2 class="sheet-title">Controls</h2><button class="x-btn" data-act="controls-close" aria-label="Close controls"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div class="keys">
+        <h3>Driving</h3>
+        <div><span class="kk"><kbd>W</kbd><kbd>↑</kbd></span><span>Accelerate</span></div>
+        <div><span class="kk"><kbd>S</kbd><kbd>↓</kbd></span><span>Brake, then reverse</span></div>
+        <div><span class="kk"><kbd>A</kbd><kbd>D</kbd></span><span>Steer</span></div>
+        <div><span class="kk"><kbd>Space</kbd></span><span>Handbrake</span></div>
+        <div><span class="kk"><kbd>T</kbd></span><span>Drive mode</span></div>
+        <div><span class="kk"><kbd>G</kbd></span><span>Manual gears (<kbd>X</kbd> up, <kbd>Z</kbd> down)</span></div>
+        <h3>Car</h3>
+        <div><span class="kk"><kbd>B</kbd></span><span>Bounce mode (Free Driving Assist)</span></div>
+        <div><span class="kk"><kbd>N</kbd></span><span>Change the bounce pattern</span></div>
+        <div><span class="kk"><kbd>U</kbd></span><span>Raise or lower the air suspension</span></div>
+        <div><span class="kk"><kbd>L</kbd></span><span>Headlights</span></div>
+        <div><span class="kk"><kbd>H</kbd></span><span>Horn</span></div>
+        <div><span class="kk"><kbd>R</kbd></span><span>Put the car back on the road</span></div>
+        <h3>View and game</h3>
+        <div><span class="kk"><kbd>C</kbd></span><span>Change camera</span></div>
+        <div><span class="kk"><kbd>Right-drag</kbd></span><span>Look around, scroll to zoom</span></div>
+        <div><span class="kk"><kbd>E</kbd></span><span>Interact, hold to refuel</span></div>
+        <div><span class="kk"><kbd>M</kbd></span><span>Map</span></div>
+        <div><span class="kk"><kbd>Backspace</kbd></span><span>Cancel the job</span></div>
+        <div><span class="kk"><kbd>Esc</kbd><kbd>P</kbd></span><span>Pause</span></div>
+      </div>
+      <p class="muted small">Gamepad: RT and LT to drive and brake, left stick to steer, A for the handbrake, Y for the camera, Start to pause.</p>
+      <button class="mbtn primary center" data-act="controls-close"><span>Got it</span></button>
+    </div>
+  </section>
+
+  <!-- ───── Credits ───── -->
+  <section id="credits" class="screen overlay hidden">
+    <div class="sheet credits-card">
+      <div class="sheet-head"><h2 class="sheet-title">Credits</h2><button class="x-btn" data-act="credits-close" aria-label="Close credits"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <p><b>2021 Mercedes-Maybach S-Class</b>: 3D model supplied by the project owner.</p>
+      <p><b>2022 Mercedes-Maybach</b>: this work is based on "Mercedes-Benz Maybach 2022" (<a href="https://sketchfab.com/3d-models/mercedes-benz-maybach-2022-979f37a878f04b2a8d888b62ea6027e9" target="_blank" rel="noopener">Sketchfab</a>) by <a href="https://sketchfab.com/mpgs.studio" target="_blank" rel="noopener">Mpgs Studios</a>, licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY-4.0</a>.</p>
+      <p>Rendering: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT). Type: Inter and Cormorant Garamond (SIL Open Font License). The city, sky, sounds and physics are generated in code.</p>
+      <p class="muted small">Fan-made simulator. Mercedes-Benz and Maybach are trademarks of their owners, and this project isn't affiliated with them.</p>
+      <button class="mbtn primary center" data-act="credits-close"><span>Close</span></button>
+    </div>
+  </section>
+
+  <!-- ───── Touch controls ───── -->
+  <div id="touch" class="hidden">
+    <div class="t-left">
+      <button id="t-left" aria-label="Steer left"><svg class="ic"><use href="#i-left"/></svg></button>
+      <button id="t-right" aria-label="Steer right"><svg class="ic"><use href="#i-right"/></svg></button>
+    </div>
+    <div class="t-right">
+      <button id="t-cam" class="sm" aria-label="Camera"><svg class="ic"><use href="#i-camera"/></svg></button>
+      <button id="t-hb" class="sm" aria-label="Handbrake"><svg class="ic"><use href="#i-hb"/></svg></button>
+      <button id="t-brake" aria-label="Brake"><svg class="ic"><use href="#i-stop"/></svg></button>
+      <button id="t-gas" class="gas" aria-label="Accelerate"><svg class="ic"><use href="#i-up"/></svg></button>
+    </div>
+  </div>
+
+  <div id="confirm" class="screen overlay hidden">
+    <div class="sheet confirm-card">
+      <svg class="ic big warn"><use href="#i-warn"/></svg>
+      <p id="confirm-text"></p>
+      <div class="row-btns"><button class="mbtn center" id="confirm-no"><span>Keep my progress</span></button><button class="mbtn danger center" id="confirm-yes"><span>Reset</span></button></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
